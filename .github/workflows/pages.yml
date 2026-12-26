@@ -45,6 +45,11 @@ jobs:
         run: |
           if gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'dinas-garments.apk'; then
             echo "VITE_ANDROID_DOWNLOAD_URL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/dinas-garments.apk" >> "$GITHUB_ENV"
+            # For "Check for updates" in the app: version, what is new, file.
+            mkdir -p public
+            gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+              --jq '{tag_name, body, assets: [.assets[] | {name, browser_download_url}]}' > public/version.json
+            cat public/version.json
           fi
       - run: npm ci
       - run: npm run build

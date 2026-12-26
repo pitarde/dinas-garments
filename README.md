@@ -17,3 +17,5 @@ The hero background uses `public/images/warehouse-wide.jpg` at larger widths and
 ## Publish (GitHub Pages)
 
 Every push to `main` publishes the site (`.github/workflows/pages.yml`). To offer the app, add a release in this repository with the file `dinas-garments.apk`: the download button appears by itself and always gives the newest release.
+
+Every publish also writes `version.json` (newest version, what is new, app file). The app reads it for **Check for updates**. Write the release notes in English, then a line with only `---`, then Filipino.
