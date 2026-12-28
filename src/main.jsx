@@ -1,147 +1,142 @@
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/wix-madefor-display/index.css';
 import './styles.css';
+import { HeroPhone } from './HeroPhone.jsx';
+import { appVersion, asset, downloadUrl, isLocalApk, isPlay } from './release.js';
 
-const asset = (path) => import.meta.env.BASE_URL + path;
-const release = import.meta.env.VITE_ANDROID_DOWNLOAD_URL?.trim();
-const isLocalApk = /^\.\/downloads\/[\w.-]+\.apk$/i.test(release ?? '');
-const downloadUrl = isLocalApk
-  ? asset(release.slice(2))
-  : /^https:\/\/[^\s]+$/i.test(release ?? '') ? release : null;
+const day = [
+  ['Time in', 'Tap it when you start work. It opens at 5:00 AM.'],
+  ['Add your output', 'Choose the style and operation, then enter your finished pieces.'],
+  ['Time out', 'Your day is saved to your record.'],
+  ['Request payment', 'Send your saved days to Dina in one request.'],
+  ['Look back', 'History shows what you were paid, and for which days.'],
+];
 
-const icons = {
-  arrow: 'M5 12h14m-6-6 6 6-6 6',
-  arrowDown: 'M12 5v14m-6-6 6 6 6-6',
-  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
-  clipboard: 'M9 4H6a2 2 0 0 0-2 2v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a2 2 0 0 0-2-2h-3M10 3h4a1 1 0 0 1 1 1v2H9V4a1 1 0 0 1 1-1ZM8 14l3 3 5-6',
-  wallet: 'M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2m17 1H5a2 2 0 0 1-2-2v13a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3m0-5V8a1 1 0 0 0-1-1m2 4h-6a2.5 2.5 0 0 0 0 5h6v-5m-6 2.5h.01',
-  history: 'M3 12a9 9 0 1 1 2.6 6.4M3 7v5h5m4-5v5l3 2',
-  phone: 'M9 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm2 15h2',
-};
+const install = [
+  ['Download and open the file', 'If Android asks, allow your browser to install apps from this source.'],
+  ['Sign in or ask for an account', 'New here? Send a sign-up request in the app.'],
+  ['Wait for approval', 'The Super Admin approves new accounts. Then you can sign in.'],
+];
 
-function Icon({ name, size = 22 }) {
+function DownloadButton() {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={icons[name]} />
-    </svg>
-  );
-}
-
-function Brand() {
-  return (
-    <a className="brand" href="#top">
-      <img src={asset('images/dinas-mark.png')} width="44" height="44" alt="" />
-      <span>Dina’s Garments</span>
+    <a className="cta" href={downloadUrl} download={isLocalApk || undefined}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14" />
+      </svg>
+      {isPlay ? 'Open Google Play' : 'Download for Android'}
     </a>
   );
 }
 
-const features = [
-  ['clipboard', 'Record your output', 'Time in, log the pieces you complete, and time out when you’re done.'],
-  ['wallet', 'Request payment', 'Submit your completed work for payment and check whether it’s been paid.'],
-  ['history', 'Review your history', 'Find your past workdays and payments in one place.'],
-];
-
-function DownloadAction({ hero = false }) {
-  if (downloadUrl) {
-    const isPlay = new URL(downloadUrl, window.location.href).hostname === 'play.google.com';
-    const button = (
-      <a className={hero ? 'button button-primary' : 'button button-light'} href={downloadUrl} download={isLocalApk || undefined}>
-        <Icon name={isPlay ? 'phone' : 'download'} size={20} />
-        {isPlay ? 'Open Google Play' : 'Download for Android'}
-      </a>
-    );
-    return hero || isPlay ? button : (
-      <div>
-        {button}
-        <p className="download-note">Works on 32-bit and 64-bit phones with Android 7.0 or newer.</p>
-      </div>
-    );
-  }
-  return hero ? (
-    <a className="button button-primary" href="#download">Get the Android app <Icon name="arrowDown" size={19} /></a>
-  ) : (
-    <p className="release-status">
-      <span className="status-dot" aria-hidden="true" />
-      Android download is not available yet.
-    </p>
+function ShirtButton() {
+  return (
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="24" fill="#123b5d" />
+      <circle cx="24" cy="24" r="17" fill="none" stroke="#4c7396" strokeWidth="1.5" />
+      <path d="M18.5 19h11M18.5 29h11" stroke="#7fd0c6" strokeWidth="3.5" strokeLinecap="round" />
+    </svg>
   );
 }
 
 function App() {
   return (
-    <>
+    <div className="page" id="top">
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header" id="top">
-        <div className="container header-inner">
-          <Brand />
-          <nav aria-label="Main navigation">
-            <a className="nav-features" href="#features">App features</a>
-            <a className="button button-outline" href="#download">Get the app <Icon name="arrow" size={16} /></a>
+
+      <header className="site-header">
+        <div className="wrap bar">
+          <a className="brand" href="#top">
+            <img src={asset('images/dinas-mark-small.webp')} width="42" height="45" alt="" />
+            <span>Dina’s Garments</span>
+          </a>
+          <nav aria-label="Main">
+            <a className="wide" href="#day">Your day in the app</a>
+            <a href="#download">How to install</a>
           </nav>
         </div>
       </header>
 
       <main id="main">
-        <section className="hero-wrap" aria-labelledby="hero-title">
-          <picture className="hero-photo" aria-hidden="true">
-            <source media="(max-width: 640px)" srcSet={asset('images/warehouse-close.jpg')} />
-            <img src={asset('images/warehouse-wide.jpg')} width="1719" height="967" alt="" fetchPriority="high" />
-          </picture>
-          <div className="container hero">
+        <section className="hero-band" aria-labelledby="hero-title">
+          <div className="wrap hero">
             <div className="hero-copy">
-              <p className="hero-platform"><Icon name="phone" size={18} /> Android app for the Dina’s Garments team</p>
-              <h1 id="hero-title">Your workday,<br className="hero-break" /> <span>in one place.</span></h1>
-              <p className="hero-description">Record your output, request payment, and see your work history from your phone.</p>
-              <DownloadAction hero />
-              {!downloadUrl && <p className="hero-status">Download available after release.</p>}
+              <h1 id="hero-title">Record <br />your pieces. <br />Request <br />your pay.</h1>
+              <p className="lead">The Android app for everyone who works at Dina’s Garments.</p>
+              {downloadUrl ? (
+                <>
+                  <DownloadButton />
+                  <p className="note">For phones with Android 7.0 or newer</p>
+                </>
+              ) : (
+                <>
+                  <a className="cta" href="#download">How to install</a>
+                  <p className="note">The download is not available yet.</p>
+                </>
+              )}
             </div>
-            <p className="hero-caption">Dina’s Garments warehouse</p>
+            <HeroPhone />
           </div>
         </section>
 
-        <section className="container feature-section" id="features" aria-labelledby="features-title">
-          <h2 id="features-title">What you can do</h2>
-          <ul className="feature-grid">
-            {features.map(([icon, title, text]) => (
-              <li className="feature" key={icon}>
-                <span className="icon-tile"><Icon name={icon} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+        <section className="wrap day" id="day" aria-labelledby="day-title">
+          <h2 className="rise" id="day-title">Your day in the app</h2>
+          <ol className="steps">
+            {day.map(([title, text]) => (
+              <li key={title}>
+                <ShirtButton />
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
 
-        <section className="container download-section" id="download" aria-labelledby="download-title">
-          <div className="download-panel">
-            <div className="download-copy">
-              <span className="download-icon"><Icon name="phone" size={26} /></span>
-              <h2 id="download-title">Get the app for Android</h2>
-              <DownloadAction />
-            </div>
-            <div className="setup">
-              <h3>Getting started</h3>
-              <ol>
-                <li>
-                  Download and install the app on your Android phone. If Android asks, allow your browser to install
-                  apps from this source.
-                </li>
-                <li>Open the app and sign in or submit a sign-up request.</li>
-                <li>If you requested an account, wait for the Super Admin to approve it before signing in.</li>
-              </ol>
-            </div>
+        <section className="wrap install" id="download" aria-labelledby="download-title">
+          <div>
+            <h2 className="rise" id="download-title">Put it on your phone</h2>
+            <p className="install-intro">
+              You only need to do this once. After that, the app tells you when there is an update.
+            </p>
+            {downloadUrl ? (
+              <>
+                <DownloadButton />
+                <p className="note">
+                  {appVersion ? `Version ${appVersion}, for Android 7.0 or newer` : 'For Android 7.0 or newer'}
+                </p>
+              </>
+            ) : (
+              <p className="unavailable">The Android download is not available yet.</p>
+            )}
           </div>
+          <ol className="install-steps">
+            {install.map(([title, text], i) => (
+              <li className="rise" key={title}>
+                <span className="number" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
       </main>
 
+      <div className="roof">
+        <img src={asset('images/warehouse-roof.webp')} width="1719" height="508" loading="lazy"
+          alt="The blue roof of the Dina’s Garments warehouse, with coconut palms behind it" />
+      </div>
       <footer className="site-footer">
-        <div className="container footer-inner">
-          <Brand />
-          <a href="#top" className="back-top">Back to top <Icon name="arrowDown" size={16} /></a>
+        <div className="wrap">
+          <span>Dina’s Garments</span>
+          <a href="#top">Back to top</a>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
 
